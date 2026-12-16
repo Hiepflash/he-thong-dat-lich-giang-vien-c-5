@@ -1,14 +1,17 @@
 <?php
-$groupName = "Nhóm phát triển Hệ thống Đặt lịch Giảng viên";
+$groupName = "Nhóm 5 - Phát triển Web Đặt lịch Giảng viên";
+$groupIntro = "Chúng tôi là nhóm 5 sinh viên ngành Công nghệ thông tin cùng hợp tác thực hiện đồ án môn Lập trình Web. Nhóm hướng tới việc xây dựng hệ thống web gọn gàng, dễ sử dụng, áp dụng quy trình làm việc nhóm qua Git/GitHub và triển khai trên môi trường PHP - MySQL/MariaDB.";
 $topic = [
     "title" => "Website đặt lịch tư vấn, hẹn gặp giảng viên",
     "tech" => "PHP, MySQL / MariaDB (XAMPP), HTML/CSS, Git",
-    "summary" => "Hỗ trợ sinh viên xem khung giờ trống, đăng ký lịch tư vấn học tập/đồ án với giảng viên và theo dõi trạng thái duyệt lịch."
+    "summary" => "Hỗ trợ sinh viên xem khung giờ trống, đăng ký lịch hẹn gặp/tư vấn học tập hoặc đồ án với giảng viên và theo dõi trạng thái duyệt lịch."
 ];
 $members = [
-    ["name" => "Thành viên 1", "role" => "Giao diện & trang web (HTML/CSS/PHP)"],
-    ["name" => "Thành viên 2", "role" => "Cơ sở dữ liệu & cấu trúc lưu trữ"],
-    ["name" => "Thành viên 3", "role" => "Nghiệp vụ đặt lịch, duyệt lịch & tích hợp"]
+    ["name" => "Đinh Thị Linh Chi (Nhóm trưởng)", "role" => "Điều phối chung, quản lý tiến độ & kiểm thử hệ thống"],
+    ["name" => "Nguyễn Ngọc Hà", "role" => "Phát triển giao diện & chức năng đặt lịch (HTML/CSS/PHP)"],
+    ["name" => "Phạm Đức Hiệp", "role" => "Quản lý repository GitHub, cấu trúc dự án & tích hợp mã nguồn"],
+    ["name" => "Đào Kim Ngọc", "role" => "Thiết kế cơ sở dữ liệu & viết truy vấn MySQL/MariaDB"],
+    ["name" => "Nguyễn Phương Thu", "role" => "Xây dựng chức năng quản lý khung giờ & duyệt lịch của giảng viên"]
 ];
 ?>
 <!DOCTYPE html>
@@ -21,17 +24,22 @@ $members = [
 <body>
     <h1><?= htmlspecialchars($groupName) ?></h1>
 
+    <h2>Giới thiệu về nhóm</h2>
+    <p><?= htmlspecialchars($groupIntro) ?></p>
+
     <h2>Thành viên và phân công</h2>
     <table>
         <thead>
             <tr>
-                <th>Thành viên</th>
+                <th>STT</th>
+                <th>Họ và tên</th>
                 <th>Vai trò / Công việc</th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($members as $m): ?>
+            <?php foreach ($members as $index => $m): ?>
                 <tr>
+                    <td><?= $index + 1 ?></td>
                     <td><?= htmlspecialchars($m["name"]) ?></td>
                     <td><?= htmlspecialchars($m["role"]) ?></td>
                 </tr>
