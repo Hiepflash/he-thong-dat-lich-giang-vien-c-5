@@ -29,12 +29,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['password'] = 'Mật khẩu tối thiểu 8 ký tự.';
     }
 
-    if (empty($errors)) {
-        $_SESSION['user_name']  = $old['full_name'] !== '' ? $old['full_name'] : 'Nguyễn Thị Vân Anh';
+        if (empty($errors)) {
+        $detectedRole = $mode === 'register'
+            ? $old['role']
+            : (str_contains(strtolower($old['email']), 'gv') || str_contains(strtolower($old['email']), 'lecturer')
+                ? 'lecturer'
+                : 'student');
+
+        $_SESSION['user_name']  = $old['full_name'] !== ''
+            ? $old['full_name']
+            : ($detectedRole === 'lecturer' ? 'Nguyễn Thị Vân Anh' : 'Sinh viên');
         $_SESSION['user_email'] = $old['email'];
-        $_SESSION['user_role']  = $mode === 'register' ? $old['role'] : 'lecturer';
+        $_SESSION['user_role']  = $detectedRole;
         $_SESSION['flash']      = $mode === 'register' ? 'Đăng ký tài khoản thành công.' : 'Đăng nhập thành công.';
-        header('Location: lecturer_dashboard.php');
+        header('Location: ' . ($detectedRole === 'lecturer' ? 'lecturer_dashboard.php' : 'student_dashboard.php'));
         exit;
     }
 }

@@ -4,7 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 
 $user = require_login();
-if (($user['role'] ?? '') !== 'student') {
+$role = strtolower(trim((string)($_SESSION['user_role'] ?? $_SESSION['role'] ?? ($user['role'] ?? ''))));
+if ($role !== 'student') {
     http_response_code(403);
     exit('Chỉ tài khoản sinh viên mới có thể đặt lịch.');
 }
