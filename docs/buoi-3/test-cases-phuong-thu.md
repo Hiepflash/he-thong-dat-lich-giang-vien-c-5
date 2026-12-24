@@ -1,22 +1,25 @@
-cd /Applications/XAMPP/xamppfiles/htdocs/he-thong-dat-lich-giang-vien-c-5
-cat <<'EOF' > docs/buoi-3/test-cases-phuong-thu.md
-# Test Cases — Kiểm thử form đặt lịch tư vấn giảng viên (Nguyễn Phương Thu)
+# Test Cases — Kiểm thử luồng & form đặt lịch tư vấn giảng viên
 
-| Mã TC | Nhóm kiểm thử | Điều kiện tiên quyết | Dữ liệu / Thao tác đầu vào | Kết quả mong đợi |
-| :--- | :--- | :--- | :--- | :--- |
-| TC-01 | Bỏ trống trường bắt buộc | Đã đăng nhập vai trò `student`, mở `booking.php` | Để trống `lecturer_id`, `slot_id`, `student_mssv` hoặc `topic` rồi bấm **Đặt lịch** | Chặn gửi, báo lỗi tại đúng trường thiếu, giữ lại các giá trị hợp lệ đã nhập |
-| TC-02 | Sai định dạng ngày/giờ | Đã đăng nhập vai trò `student`, mở `booking.php` | Nhập ngày không đúng `YYYY-MM-DD` (vd: `24/12/2026`) hoặc giờ sai `HH:MM` (vd: `25:99`) | Từ chối xử lý, hiển thị thông báo định dạng ngày/giờ không hợp lệ |
-| TC-03 | Nhập ký tự XSS `<script>` | Đã đăng nhập vai trò `student`, mở `booking.php` | Nhập `<script>alert(1)</script>` vào `topic` hoặc `note` rồi gửi/xem lại | Không thực thi script; hiển thị dưới dạng văn bản thuần nhờ `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` |
-| TC-04 | Sai vai trò `student` | Chưa đăng nhập hoặc đăng nhập bằng `lecturer` / `admin` | Gọi trực tiếp `appointment_action.php` (POST) hoặc mở form đặt lịch | Trả về `403 Forbidden` (hoặc chuyển hướng về trang đăng nhập/dashboard đúng quyền), không tạo lịch |
-| TC-05 | Đặt lịch hợp lệ | Đã đăng nhập vai trò `student`, khung giờ còn trống | Chọn giảng viên, slot hợp lệ, MSSV đúng định dạng, chủ đề & ghi chú hợp lệ rồi gửi | Lưu bản ghi mới (qua Prepared Statement), báo đặt lịch thành công, hiển thị lại đúng trên danh sách |
-EOF# Kiểm thử form & cập nhật README — Nguyễn Phương Thu
+- **Phụ trách:** Nguyễn Phương Thu (`npthu07@gmail.com`)
+- **Nhánh:** `buoi3/phuong-thu`
+- **Môi trường kiểm thử:** XAMPP (`localhost`), PHP + MySQL (`booking_db`)
 
-| ID | Nhóm dữ liệu | Input mẫu | Kỳ vọng |
-| :--- | :--- | :--- | :--- |
-| TC-01 | Dữ liệu đúng | `2026-12-25`, `09:30-11:00`, `P.204` | Hợp lệ, giữ giá trị đã nhập |
-| TC-02 | Thiếu trường | Để trống `location` | Báo lỗi ngay tại trường phòng/link |
-| TC-03 | Sai định dạng | `25/12/2026`, `start_time >= end_time` | Chặn submit, báo lỗi định dạng/khoảng |
-| TC-04 | XSS | `<script>alert(1)</script>` | Hiển thị dạng văn bản an toàn, không chạy script |
+## 1. Bảng test case chi tiết
 
-- **Ghi chú:** Đúng phạm vi Buổi 3, chưa yêu cầu lưu dữ liệu vào CSDL[cite: 17].
-- Đã rà soát và hoàn thiện phần việc Buổi 3.
+| Mã TC | Nhóm | Điều kiện tiên quyết | Dữ liệu / Thao tác | Kết quả mong đợi | Trạng thái |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| TC-01 | Bắt buộc | Đã đăng nhập `student`, mở `booking.php` | Bỏ trống `lecturer_id`, `slot_id`, `student_mssv` hoặc `topic` rồi gửi | Chặn submit, báo lỗi đúng trường thiếu, giữ giá trị hợp lệ cũ | Chờ chạy |
+| TC-02 | Định dạng | Đã đăng nhập `student`, mở `booking.php` | Nhập ngày `24/12/2026` hoặc giờ `25:99` | Từ chối xử lý, báo sai định dạng ngày/giờ | Chờ chạy |
+| TC-03 | Độ dài / biên | Đã đăng nhập `student`, mở `booking.php` | `topic` 3 ký tự (dưới ngưỡng) hoặc > 120 ký tự; `note` > 500 ký tự | Báo lỗi độ dài rõ ràng, không lưu bản ghi | Chờ chạy |
+| TC-04 | XSS (form) | Đã đăng nhập `student`, mở `booking.php` | Nhập `<script>alert(1)</script>` vào `topic` hoặc `note` | Không chạy JS, hiển thị chữ thuần qua `htmlspecialchars` | Chờ chạy |
+| TC-05 | XSS (hiển thị) | Có lịch đã lưu chứa `" onmouseover="alert(1)` | Mở dashboard / danh sách lịch đã đặt | Không kích hoạt sự kiện, escape đúng ngữ cảnh HTML | Chờ chạy |
+| TC-06 | CSRF | Đã đăng nhập `student`, có token phiên | Gửi POST tới `appointment_action.php` thiếu hoặc sai `csrf_token` | Trả về `419` / từ chối phiên, không tạo lịch | Chờ chạy |
+| TC-07 | Phân quyền | Chưa đăng nhập hoặc đăng nhập `lecturer` / `admin` | Gọi trực tiếp `appointment_action.php` (POST) | Trả về `403` hoặc chuyển hướng đúng luồng quyền | Chờ chạy |
+| TC-08 | Trùng slot | Đã đăng nhập `student`, slot đã được đặt trước | Chọn đúng `lecturer_id` + `slot_id` đã kín chỗ rồi gửi | Chặn đặt trùng, báo khung giờ không còn trống | Chờ chạy |
+| TC-09 | Hợp lệ | Đã đăng nhập `student`, slot còn trống | Chọn giảng viên, slot, MSSV, chủ đề, ghi chú hợp lệ rồi gửi | Lưu bằng Prepared Statement, báo thành công, hiện đúng lịch | Chờ chạy |
+| TC-10 | Reload / PRG | Vừa đặt lịch thành công ở `TC-09` | Bấm Refresh / F5 trên trình duyệt | Không gửi lại POST trùng lặp bản ghi | Chờ chạy |
+
+## 2. Ghi chú khi đối chiếu mã nguồn thật
+
+- Đối chiếu tên cột thật (`lecturer_id`, `slot_id`, `student_mssv`, `topic`, `note`) và mã lỗi HTTP (`403`, `419`) với `booking.php` và `appointment_action.php` trước khi đổi `Chờ chạy` thành `Pass/Fail`.
+- Nếu nhóm chưa bật `csrf_token` ở `appointment_action.php`, giữ `TC-06` ở trạng thái `Chờ chạy` và ghi chú rõ phạm vi kiểm thử ở phần báo cáo buổi học.
