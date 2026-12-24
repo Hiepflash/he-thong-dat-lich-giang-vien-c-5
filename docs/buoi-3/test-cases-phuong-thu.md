@@ -8,3 +8,4 @@
 | TC-04 | XSS | `<script>alert(1)</script>` | Hiển thị dạng văn bản an toàn, không chạy script |
 
 - **Ghi chú:** Đúng phạm vi Buổi 3, chưa yêu cầu lưu dữ liệu vào CSDL[cite: 17].
+- Đã rà soát và hoàn thiện phần việc Buổi 3.
