@@ -34,3 +34,22 @@
 
 - **Sinh viên:** `auth.php` → `student_dashboard.php` → `booking.php` → `appointment_action.php` (`POST`) → `booking.php?booked=1` / `student_dashboard.php`.
 - **Giảng viên:** `auth.php` → `lecturer_dashboard.php` ⇄ `availability.php` → `appointment_action.php` (`POST`) → `lecturer_dashboard.php`.
+
+## 4. Ma trận RBAC chi tiết theo tài nguyên
+
+| Tài nguyên | `student` | `lecturer` | `admin` | Điều kiện sở hữu / ràng buộc |
+| :--- | :--- | :--- | :--- | :--- |
+| Khung giờ rảnh (`slots`) | Đọc slot trống | Tạo, sửa, đóng slot của mình | Đọc / quản trị | Chỉ giảng viên sở hữu mới được đổi lịch hoặc khóa slot |
+| Lịch hẹn (`appointments`) | Tạo & hủy lịch của mình | Duyệt / từ chối lịch thuộc mình | Xem / điều phối | Kiểm tra `user_id` hoặc `lecturer_id` trước khi thao tác |
+| Phản hồi (`feedback`) | Gửi / đọc phản hồi buổi học | Đọc / phản hồi lại | Xem tổng hợp | Chỉ thành viên tham gia buổi tư vấn mới được truy cập |
+
+## 5. Tham số truy vấn & ràng buộc đầu vào tiêu biểu
+
+- `lecturer_dashboard.php`: `status` (`pending`, `approved`, `cancelled`), `date` (`YYYY-MM-DD`), `page` (số nguyên dương); thiếu/sai thì fallback về bộ lọc mặc định.
+- `booking.php`: `lecturer_id` (số nguyên dương); không hợp lệ thì báo chọn lại giảng viên.
+- `appointment_action.php`: `action` (`create`, `approve`, `reject`, `cancel`), `csrf_token`; thiếu/sai trả `419` hoặc `403`.
+
+## 6. Xử lý lỗi `404` & trang dự phòng
+
+- Đường dẫn không tồn tại hoặc bản ghi không thuộc quyền: trả HTTP `404` / `403` bằng trang thông báo thân thiện, không lộ stack trace, SQL hay thông tin PDO/MySQL.
+- Sau khi xử lý lỗi điều hướng, kèm nút quay lại dashboard đúng vai trò hoặc về `auth.php` nếu phiên đã hết hạn.
