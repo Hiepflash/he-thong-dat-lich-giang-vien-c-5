@@ -1,0 +1,149 @@
+<?php
+session_start();
+
+$lecturerName = $_SESSION['user_name'] ?? 'Nguyễn Thị Vân Anh';
+$errors = [];
+$slotInput = [
+    'date'     => trim($_POST['slot_date'] ?? ''),
+    'start'    => trim($_POST['start_time'] ?? ''),
+    'end'      => trim($_POST['end_time'] ?? ''),
+    'location' => trim($_POST['location'] ?? ''),
+];
+$slots = $_SESSION['slots'] ?? [
+    ['date' => '2026-12-26', 'start' => '08:30', 'end' => '10:30', 'location' => 'Phòng B204'],
+];
+$appointments = $_SESSION['appointments'] ?? [
+    ['id' => 101, 'student' => 'Trần Minh Khoa', 'topic' => 'Góp ý đề cương đồ án', 'time' => '2026-12-26 09:00', 'status' => 'Chờ duyệt'],
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_slot') {
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $slotInput['date'])) {
+        $errors['slot_date'] = 'Ngày không hợp lệ (YYYY-MM-DD).';
+    }
+    if (!preg_match('/^\d{2}:\d{2}$/', $slotInput['start']) || !preg_match('/^\d{2}:\d{2}$/', $slotInput['end']) || $slotInput['start'] >= $slotInput['end']) {
+        $errors['time'] = 'Giờ bắt đầu phải nhỏ hơn giờ kết thúc.';
+    }
+    if ($slotInput['location'] === '' || mb_strlen($slotInput['location']) > 80) {
+        $errors['location'] = 'Vui lòng nhập phòng hoặc link tư vấn (tối đa 80 ký tự).';
+    }
+
+    if (empty($errors)) {
+        $slots[] = [
+            'date'     => $slotInput['date'],
+            'start'    => $slotInput['start'],
+            'end'      => $slotInput['end'],
+            'location' => $slotInput['location'],
+        ];
+        $_SESSION['slots'] = $slots;
+        $slotInput = ['date' => '', 'start' => '', 'end' => '', 'location' => ''];
+    }
+}
+
+function h(string $v): string {
+    return htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Giảng viên</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f3f6fb; color: #0f172a; }
+    header { background: #1d4ed8; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #e2e8f0; text-decoration: none; margin-left: 14px; font-size: .9rem; }
+    .wrap { max-width: 1060px; margin: 24px auto; padding: 0 16px; display: grid; gap: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,.06); }
+    .kpi-num { font-size: 1.6rem; font-weight: 700; color: #1d4ed8; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+    input { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .err { color: #b91c1c; font-size: .82rem; margin-top: 4px; }
+    button { background: #1d4ed8; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    @media (max-width: 820px) { .kpis, .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Đặt lịch tư vấn</strong> · Xin chào, <?= h($lecturerName) ?> (Giảng viên)</div>
+    <nav>
+      <a href="availability.php">Khung giờ rảnh</a>
+      <a href="auth.php?mode=login">Đổi tài khoản / Đăng nhập lại</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis">
+      <div class="card"><div>Khung giờ đã mở</div><div class="kpi-num"><?= count($slots) ?></div></div>
+      <div class="card"><div>Lịch hẹn chờ duyệt</div><div class="kpi-num"><?= count($appointments) ?></div></div>
+      <div class="card"><div>Trạng thái cổng</div><div class="kpi-num">Sẵn sàng</div></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Mở khung giờ rảnh</h2>
+        <form method="post" novalidate>
+          <input type="hidden" name="action" value="add_slot">
+          <div class="field">
+            <label for="slot_date">Ngày tư vấn</label>
+            <input id="slot_date" name="slot_date" type="date" value="<?= h($slotInput['date']) ?>">
+            <?php if (isset($errors['slot_date'])): ?><div class="err"><?= h($errors['slot_date']) ?></div><?php endif; ?>
+          </div>
+          <div class="field">
+            <label for="start_time">Giờ bắt đầu</label>
+            <input id="start_time" name="start_time" type="time" value="<?= h($slotInput['start']) ?>">
+          </div>
+          <div class="field">
+            <label for="end_time">Giờ kết thúc</label>
+            <input id="end_time" name="end_time" type="time" value="<?= h($slotInput['end']) ?>">
+            <?php if (isset($errors['time'])): ?><div class="err"><?= h($errors['time']) ?></div><?php endif; ?>
+          </div>
+          <div class="field">
+            <label for="location">Phòng / Link họp</label>
+            <input id="location" name="location" type="text" value="<?= h($slotInput['location']) ?>" placeholder="VD: Phòng B204 hoặc Meet">
+            <?php if (isset($errors['location'])): ?><div class="err"><?= h($errors['location']) ?></div><?php endif; ?>
+          </div>
+          <button type="submit">Lưu khung giờ</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách khung giờ &amp; lịch hẹn</h2>
+        <table>
+          <thead><tr><th>Ngày</th><th>Khung giờ</th><th>Địa điểm</th></tr></thead>
+          <tbody>
+            <?php foreach ($slots as $s): ?>
+              <tr>
+                <td><?= h($s['date']) ?></td>
+                <td><?= h($s['start'] . ' - ' . $s['end']) ?></td>
+                <td><?= h($s['location']) ?></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+<?php
+require_once __DIR__ . '/db.php';
+$user = require_login();
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><title>Dashboard Giảng viên</title></head>
+<body>
+  <h2>Xin chào, <?= e($user['full_name']) ?> (Giảng viên)</h2>
+  <ul>
+    <li><a href="availability.php">Mở / xem khung giờ rảnh</a></li>
+    <li><a href="appointment_action.php">Duyệt / từ chối / hoàn tất lịch hẹn</a></li>
+    <li><a href="auth.php">Đổi tài khoản / Đăng nhập lại</a></li>
+  </ul>
+</body>
+</html>
